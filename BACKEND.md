@@ -1,5 +1,11 @@
 # AuctionX API
 
+## Hosted accounts
+
+The website uses Netlify Identity for visitor signup, email confirmation, login, password recovery, and profile changes. With open registration, a visitor can create an AuctionX account without being on the Netlify team. Production project visibility must be public for unauthenticated visitors to reach the site and open their account emails. The hosted dashboard can be accessed without running the legacy auction API. Local test accounts from that API are not imported into Identity.
+
+## Local auction API
+
 The backend is a dependency free Node.js HTTP service. It stores account hashes, sessions, auctions, bids, and watchlists in `data/auctionx.json` (created on first write). Keep this file private and back it up with the rest of the application data.
 
 Start the API and Vite in separate terminals:
@@ -9,7 +15,7 @@ npm run server
 npm run dev
 ```
 
-The API listens on port 3001 by default. Vite proxies `/api` requests to it. Set `API_PORT` to change the API port and update the proxy in `vite.config.ts` to match. Set `AUCTIONX_DATA_FILE` to choose another data file.
+The API listens on port 3001 by default. Vite proxies `/api` requests to it. Set `API_PORT` to change the API port and update the proxy in `vite.config.ts` to match. Set `AUCTIONX_DATA_FILE` to choose another data file. The local API's bearer-token routes are for testing the API directly; they do not accept hosted Identity sessions. The production site does not run this auction API.
 
 ## Routes
 
