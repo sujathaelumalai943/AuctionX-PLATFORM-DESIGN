@@ -1,0 +1,10 @@
+{
+  "description": "Browse, bid on, and manage live auctions with transparent anonymous bid histories and automatic timer extensions that help buyers and sellers bid confidently.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
