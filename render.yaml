@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: auctionx-platform
+    runtime: node
+    plan: free
+    buildCommand: pnpm install --frozen-lockfile && pnpm run build
+    startCommand: pnpm run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.22.1
+      - key: USE_MYSQL
+        value: "false"
