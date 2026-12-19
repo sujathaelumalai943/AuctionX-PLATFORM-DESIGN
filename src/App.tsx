@@ -140,6 +140,7 @@ const categoryIcons: Record<string, string> = {
   "Coins & Stamps": "coin",
 };
 const money = (n: number) => "$" + n.toLocaleString("en-US");
+const heroWatchImage = `${import.meta.env.BASE_URL}images/hero-watch.jpg`;
 function saved<T>(key: string, fallback: T): T {
   try {
     return JSON.parse(localStorage.getItem(key) || "null") ?? fallback;
@@ -239,10 +240,7 @@ function App() {
   const categoryNames = [
     "All Categories",
     ...Array.from(
-      new Set([
-        ...categories.slice(1),
-        ...items.map((item) => item.category).filter(Boolean),
-      ]),
+      new Set([...categories.slice(1), ...items.map((item) => item.category).filter(Boolean)]),
     ),
   ];
   const [watchlist, setWatchlist] = useState<number[]>(() => saved("ax-watch", []));
@@ -266,6 +264,17 @@ function App() {
   const [orders, setOrders] = useState<DemoOrder[]>(() => saved("ax-demo-orders", []));
   const [notifications, setNotifications] = useState<DemoNotification[]>([]);
   const seenNotificationIds = useRef(new Set<string>());
+  const demoBids = useRef<Record<number, Bid[]>>({});
+  const withDemoBids = (serverBids: Record<number, Bid[]>) => {
+    const merged = { ...serverBids };
+    for (const [auctionId, bids] of Object.entries(demoBids.current)) {
+      const id = Number(auctionId);
+      merged[id] = [...bids, ...(serverBids[id] || [])].sort(
+        (a, b) => Date.parse(b.time) - Date.parse(a.time),
+      );
+    }
+    return merged;
+  };
   const [dashTab, setDashTab] = useState("My Active Bids");
   const [menu, setMenu] = useState(false);
   const [gallery, setGallery] = useState(0);
@@ -293,7 +302,7 @@ function App() {
     }>("/state")
       .then((data) => {
         setItems(data.auctions);
-        setBids(data.bids);
+        setBids(withDemoBids(data.bids));
         setWatchlist(data.watchlist);
         if (data.user) {
           setUser(data.user.name);
@@ -350,7 +359,7 @@ function App() {
         }>("/state");
         if (!active) return;
         setItems(state.auctions);
-        setBids(state.bids);
+        setBids(withDemoBids(state.bids));
         const ownBidder = `Bidder #${userId.slice(0, 4)} (You)`;
         for (const auction of state.auctions) {
           const auctionBids = state.bids[auction.id] || [];
@@ -404,6 +413,7 @@ function App() {
     } catch (e) {
       setToast(e instanceof Error ? e.message : "Could not end the server session.");
     }
+    demoBids.current = {};
     localStorage.removeItem(tokenKey);
     setUser("");
     setUserId("");
@@ -557,12 +567,16 @@ function App() {
       current(product) + (product.increment || 50),
       ownHighest + (product.increment || 50),
     );
+    const time = new Date().toISOString();
+    const bid: Bid = { amount: sampleAmount, time, bidder: "Demo bidder" };
+    demoBids.current[product.id] = [bid, ...(demoBids.current[product.id] || [])];
+    setBids((current) => ({ ...current, [product.id]: [bid, ...(current[product.id] || [])] }));
     addNotification({
-      id: `demo-outbid-${product.id}-${Date.now()}`,
+      id: `demo-outbid-${product.id}-${time}`,
       auctionId: product.id,
       title: "You’ve been outbid · Demo",
       message: `Demo bidder placed ${money(sampleAmount)} on ${product.title}. This is a sample alert, not a real bid.`,
-      time: new Date().toISOString(),
+      time,
       read: false,
     });
     setError("");
@@ -883,7 +897,7 @@ function App() {
                 <div className="relative pb-6 pl-0 lg:pl-4">
                   <div className="relative overflow-hidden rounded-2xl bg-[#0c1520]">
                     <Photo
-                      product={{ ...products[0], image: "/images/hero-watch.jpg" }}
+                      product={{ ...products[0], image: heroWatchImage }}
                       className="h-[390px] w-full md:h-[430px]"
                     />
                     <div className="absolute left-5 top-5 flex items-center gap-2 rounded-full border border-white/20 bg-[#182333] px-3 py-2 text-xs font-semibold text-white">
@@ -1170,7 +1184,7 @@ function App() {
               <div>
                 <Photo
                   product={
-                    gallery === 1 ? { ...product, image: "/images/hero-watch.jpg" } : product
+                    gallery === 1 ? { ...product, image: heroWatchImage } : product
                   }
                   className="h-96 w-full rounded-2xl md:h-[490px]"
                 />
@@ -1185,7 +1199,7 @@ function App() {
                     >
                       <Photo
                         product={
-                          i === 1 ? { ...product, image: "/images/hero-watch.jpg" } : product
+                          i === 1 ? { ...product, image: heroWatchImage } : product
                         }
                         className="h-20 w-24"
                       />
@@ -1286,14 +1300,20 @@ function App() {
                   <p className="mt-3 text-center text-xs text-slate-600">
                     Interactive demo · No real payments or purchases
                   </p>
+                  <a
+                    href="#bid-history"
+                    className="mt-3 block text-center text-sm font-semibold text-violet-700 underline underline-offset-4"
+                  >
+                    View bid history ({history.length})
+                  </a>
                   {history.some((bid) => bid.bidder === ownBidder) && (
                     <div className="mt-4 rounded-xl border border-violet-200 bg-violet-50 p-4">
                       <p className="text-sm font-semibold text-violet-900">
                         Try an outbid notification
                       </p>
                       <p className="mt-1 text-xs leading-5 text-violet-800">
-                        Simulate another bidder and see the alert in your notifications. No real bid
-                        is created.
+                        Simulate a higher competing bid to test the notification and bid history. No
+                        real bid is created.
                       </p>
                       <button
                         type="button"
@@ -1330,10 +1350,13 @@ function App() {
                 </div>
               </div>
             </div>
-            <section className="mt-12 rounded-xl border border-slate-200 bg-white p-6">
-              <h2 className="text-xl font-bold">Transparent bids. Private identities.</h2>
+            <section
+              id="bid-history"
+              className="mt-12 rounded-xl border border-slate-200 bg-white p-6"
+            >
+              <h2 className="text-xl font-bold">Bid history</h2>
               <p className="mt-2 text-sm text-slate-600">
-                Bidders are identified only by anonymous IDs. Highest bid appears first.
+                Bidders are identified only by anonymous IDs. The highest bid appears first.
               </p>
               <div className="mt-5 overflow-x-auto">
                 <table className="w-full min-w-[500px] text-left text-sm">
@@ -1347,21 +1370,26 @@ function App() {
                     </tr>
                   </thead>
                   <tbody>
-                    {[
-                      ...history,
-                      {
-                        amount: product.price,
-                        bidder: "Bidder #1024",
-                        time: new Date(initialTime - 120000).toISOString(),
-                      },
-                    ].map((b, i) => (
-                      <tr key={i} className={i === 0 ? "bg-blue-50" : "border-t border-slate-100"}>
-                        <td className="py-4 pl-2">{b.bidder}</td>
-                        <td className="font-semibold">{money(b.amount)}</td>
-                        <td>{new Date(b.time).toLocaleTimeString()}</td>
-                        <td>{i === 0 ? "Highest bid" : "Outbid"}</td>
+                    {history.length ? (
+                      history.map((b, i) => (
+                        <tr
+                          key={i}
+                          className={i === 0 ? "bg-blue-50" : "border-t border-slate-100"}
+                        >
+                          <td className="py-4 pl-2">{b.bidder}</td>
+                          <td className="font-semibold">{money(b.amount)}</td>
+                          <td>{new Date(b.time).toLocaleTimeString()}</td>
+                          <td>{i === 0 ? "Highest bid" : "Outbid"}</td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td className="py-4 pl-2">—</td>
+                        <td className="font-semibold">{money(product.price)}</td>
+                        <td>—</td>
+                        <td>Starting price</td>
                       </tr>
-                    ))}
+                    )}
                   </tbody>
                 </table>
               </div>
