@@ -118,7 +118,27 @@ const categories = [
   "Art & Collectibles",
   "Home & Living",
   "Vehicles",
+  "Jewelry",
+  "Sports & Outdoors",
+  "Books & Comics",
+  "Musical Instruments",
+  "Gaming & Toys",
+  "Coins & Stamps",
 ];
+const categoryIcons: Record<string, string> = {
+  Watches: "watch",
+  Electronics: "monitor",
+  Fashion: "bag",
+  "Art & Collectibles": "art",
+  "Home & Living": "home",
+  Vehicles: "car",
+  Jewelry: "gem",
+  "Sports & Outdoors": "trophy",
+  "Books & Comics": "book",
+  "Musical Instruments": "music",
+  "Gaming & Toys": "gamepad",
+  "Coins & Stamps": "coin",
+};
 const money = (n: number) => "$" + n.toLocaleString("en-US");
 function saved<T>(key: string, fallback: T): T {
   try {
@@ -145,6 +165,12 @@ function Icon({ name, className = "" }: { name: string; className?: string }) {
     art: "M3 3h18v18H3zM7 16l4-5 3 3 3-4 4 6M7 7h.01",
     home: "m3 10 9-8 9 8v12h-7v-7h-4v7H3V10",
     car: "m5 6-3 9v5h3v-3h14v3h3v-5l-3-9H5Zm-2 6h18M6 15h.01M18 15h.01",
+    gem: "M6 3h12l4 6-10 12L2 9l4-6Zm-4 6h20M11 3l-2 6 3 12 3-12-2-6",
+    book: "M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z",
+    music: "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
+    gamepad:
+      "M6 12h4m-2-2v4m7-2h.01M18 10h.01M6.5 6h11a4.5 4.5 0 0 1 4.4 5.5l-.8 3.6a3 3 0 0 1-5.2 1.3L14 14h-4l-1.9 2.4a3 3 0 0 1-5.2-1.3l-.8-3.6A4.5 4.5 0 0 1 6.5 6Z",
+    coin: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm3 7.5a3 3 0 1 0 0 5M9 11h5m-5 2h5",
     gavel: "m14 3 7 7-4 4-7-7 4-4ZM3 20l10-10M2 22h10",
     menu: "M3 6h18M3 12h18M3 18h18",
     chart: "M3 3v18h18M18 17V9M13 17V5M8 17v-3",
@@ -210,6 +236,15 @@ function App() {
   const [items, setItems] = useState<Product[]>(() =>
     saved("ax-products", createSeedAuctions(initialTime)),
   );
+  const categoryNames = [
+    "All Categories",
+    ...Array.from(
+      new Set([
+        ...categories.slice(1),
+        ...items.map((item) => item.category).filter(Boolean),
+      ]),
+    ),
+  ];
   const [watchlist, setWatchlist] = useState<number[]>(() => saved("ax-watch", []));
   const [bids, setBids] = useState<Record<number, Bid[]>>(() => saved("ax-bids", {}));
   const [now, setNow] = useState(Date.now());
@@ -464,7 +499,20 @@ function App() {
     name,
     count: items.filter((item) => item.category === name).length,
   }));
-  const categoryColors = ["#8b5cf6", "#3b82f6", "#ec4899", "#f59e0b", "#14b8a6", "#f97316"];
+  const categoryColors = [
+    "#8b5cf6",
+    "#3b82f6",
+    "#ec4899",
+    "#f59e0b",
+    "#14b8a6",
+    "#f97316",
+    "#e11d48",
+    "#10b981",
+    "#6366f1",
+    "#06b6d4",
+    "#a855f7",
+    "#eab308",
+  ];
   const auctionStatusStats = ["Live", "Upcoming", "Ended"].map((name) => ({
     name,
     count: items.filter((item) => auctionStatus(item, now) === name).length,
@@ -936,17 +984,14 @@ function App() {
                 </button>
               </div>
               <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
-                {categories.slice(1).map((c, i) => (
+                {categories.slice(1).map((c) => (
                   <button
                     onClick={() => browse(c)}
                     key={c}
                     className="group rounded-xl border border-slate-200 bg-white p-6 text-center transition hover:border-blue-300 hover:shadow-md"
                   >
                     <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600 group-hover:bg-blue-100">
-                      <Icon
-                        name={["watch", "monitor", "bag", "art", "home", "car"][i]}
-                        className="h-6 w-6"
-                      />
+                      <Icon name={categoryIcons[c] || "gavel"} className="h-6 w-6" />
                     </span>
                     <span className="block text-sm font-semibold">{c}</span>
                     <span className="mt-1 block text-xs text-slate-600">
@@ -2522,7 +2567,7 @@ function App() {
                                 cy="60"
                                 r="46"
                                 fill="none"
-                                stroke={categoryColors[index]}
+                                stroke={categoryColors[index % categoryColors.length]}
                                 strokeWidth="16"
                                 strokeDasharray={`${length} ${circumference - length}`}
                                 strokeDashoffset={-segments.offset}
@@ -2547,7 +2592,7 @@ function App() {
                       <div key={stat.name} className="flex min-w-0 items-center gap-2 text-xs">
                         <span
                           className="h-2.5 w-2.5 shrink-0 rounded-full"
-                          style={{ backgroundColor: categoryColors[index] }}
+                          style={{ backgroundColor: categoryColors[index % categoryColors.length] }}
                         />
                         <span className="truncate text-slate-600">{stat.name}</span>
                         <span className="ml-auto font-bold text-slate-900">{stat.count}</span>
@@ -2637,7 +2682,7 @@ function App() {
                   {categories.slice(1).map((c) => (
                     <div
                       key={c}
-                      className="mt-5 grid grid-cols-[140px_1fr_30px] items-center gap-3 text-sm"
+                      className="mt-5 grid grid-cols-[160px_1fr_32px] items-center gap-3 text-sm"
                     >
                       <span>{c}</span>
                       <div className="h-3 rounded-full bg-slate-100">
@@ -2722,14 +2767,14 @@ function App() {
             )}
             {page === "Categories" ? (
               <div className="mt-10 grid gap-5 md:grid-cols-3">
-                {categories.slice(1).map((c, i) => (
+                {categories.slice(1).map((c) => (
                   <button
                     key={c}
                     onClick={() => browse(c)}
                     className="rounded-xl border border-slate-200 bg-white p-8 text-left hover:border-blue-400"
                   >
                     <Icon
-                      name={["watch", "monitor", "bag", "art", "home", "car"][i]}
+                      name={categoryIcons[c] || "gavel"}
                       className="mb-5 h-8 w-8 text-blue-600"
                     />
                     <h2 className="text-xl font-semibold">{c}</h2>
@@ -2798,7 +2843,7 @@ function App() {
                               className="h-full rounded-full transition-all"
                               style={{
                                 width: `${(stat.count / Math.max(1, ...categoryStats.map((item) => item.count))) * 100}%`,
-                                backgroundColor: categoryColors[index],
+                                backgroundColor: categoryColors[index % categoryColors.length],
                               }}
                             />
                           </div>

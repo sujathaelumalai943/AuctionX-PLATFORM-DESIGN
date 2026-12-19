@@ -195,11 +195,13 @@ async function initMysqlStore(dataFile) {
     }
   }
 
-  const [existingSeedRows] = await pool.query("SELECT id FROM auctions WHERE id BETWEEN 1 AND 60");
+  const seedAuctions = createSeedAuctions();
+  const maxSeedId = Math.max(0, ...seedAuctions.map((auction) => auction.id));
+  const [existingSeedRows] = await pool.query("SELECT id FROM auctions WHERE id BETWEEN 1 AND ?", [
+    maxSeedId,
+  ]);
   const existingSeedIds = new Set(existingSeedRows.map((row) => Number(row.id)));
-  const missingSeedAuctions = createSeedAuctions().filter(
-    (auction) => !existingSeedIds.has(auction.id),
-  );
+  const missingSeedAuctions = seedAuctions.filter((auction) => !existingSeedIds.has(auction.id));
   if (missingSeedAuctions.length) {
     const conn = await pool.getConnection();
     try {

@@ -6,7 +6,7 @@ const featured = [
     price: 8450,
     bidders: 24,
     image: "photo-1547996160-81dfa63595aa",
-    duration: 8235000,
+    duration: 7 * 86400000,
     status: "Live",
   },
   {
@@ -16,7 +16,7 @@ const featured = [
     price: 2850,
     bidders: 18,
     image: "photo-1516035069371-29a1b244cc32",
-    duration: 14542000,
+    duration: 10 * 86400000,
     status: "Live",
   },
   {
@@ -26,7 +26,7 @@ const featured = [
     price: 420,
     bidders: 32,
     image: "photo-1600185365483-26d7a4cc7519",
-    duration: 3720000,
+    duration: 5 * 86400000,
     status: "Live",
   },
   {
@@ -36,7 +36,7 @@ const featured = [
     price: 1250,
     bidders: 12,
     image: "photo-1567538096630-e0c55bd6374c",
-    duration: 23250000,
+    duration: 14 * 86400000,
     status: "Live",
   },
   {
@@ -46,7 +46,7 @@ const featured = [
     price: 680,
     bidders: 9,
     image: "photo-1541961017774-22349e4a1262",
-    duration: 86400000,
+    duration: 21 * 86400000,
     status: "Upcoming",
   },
   {
@@ -128,21 +128,125 @@ const additions = {
     ["Jaguar E-Type Series 1 Coupe", 94000, "photo-1492144534655-ae79c964c9d7"],
     ["Classic Italian Road Bicycle", 1850, "photo-1485965120184-e220f721d03e"],
   ],
+  Jewelry: [
+    ["18k Gold Chain Necklace", 1450, "photo-1515562141207-7a88fb7ce338"],
+    ["Solitaire Diamond Engagement Ring", 4950, "photo-1605100804763-247f67b3557e"],
+    ["Freshwater Pearl Drop Pendant", 620, "photo-1599643478518-a784e5dc4c8f"],
+    ["Handcrafted Gold Hoop Earrings", 480, "photo-1535632066927-ab7c9ab60908"],
+  ],
+  "Sports & Outdoors": [
+    ["Carbon Fiber Road Bike Frame", 2150, "photo-1517649763962-0c623066013b"],
+    ["Alpine Carving Ski Set", 790, "photo-1551698618-1dfe5d97d256"],
+    ["Four-Season Expedition Tent", 640, "photo-1504280390367-361c6d9f38f4"],
+    ["Autographed Game Basketball", 1180, "photo-1546519638-68e109498ffc"],
+  ],
+  "Books & Comics": [
+    ["First Edition Hardcover Classic", 460, "photo-1544947950-fa07a98d237f"],
+    ["Vintage Illustrated Book Bundle", 320, "photo-1512820790803-83ca734da794"],
+    ["Leather-Bound Literature Set", 590, "photo-1495446815901-a7297e633e8d"],
+    ["Silver Age Comic Issue #42", 1340, "photo-1612036782180-6f0b6cd846fe"],
+  ],
+  "Musical Instruments": [
+    ["Hand-Built Acoustic Guitar", 1680, "photo-1510915361894-db8b60106cb1"],
+    ["Vintage Sunburst Electric Guitar", 2450, "photo-1511379938547-c1f69419868d"],
+    ["Upright Studio Acoustic Piano", 5800, "photo-1520523839897-bd0b52f945a0"],
+    ["5-Piece Maple Drum Shell Kit", 1290, "photo-1519892300165-cb5542fb47c7"],
+  ],
+  "Gaming & Toys": [
+    ["Collector Console Bundle", 490, "photo-1493711662062-fa541adb3fc8"],
+    ["PlayStation 5 Limited Edition", 670, "photo-1606144042614-b2417e99c4e3"],
+    ["Retired Architecture Brick Set", 380, "photo-1587654780291-39c9404d746b"],
+    ["Restored Retro Arcade Cabinet", 1890, "photo-1550745165-9bc0b252726f"],
+  ],
+  "Coins & Stamps": [
+    ["1908 Gold Sovereign Coin", 980, "photo-1610375461246-83df859d849d"],
+    ["Estate World Coin Album", 540, "photo-1518458028785-8fbcd101ebb9"],
+    ["Commemorative Proof Coin Set", 1260, "photo-1621416894569-0f39ed31d247"],
+  ],
 };
 
 export function createSeedAuctions(now = Date.now()) {
-  const additionsByCategory = Object.entries(additions).flatMap(([category, entries]) =>
-    entries.map(([title, price, image]) => ({
-      id: 0,
-      title,
-      category,
-      price,
-      bidders: (Math.floor(price / 250) % 29) + 4,
-      image,
-      duration: 10800000 + Math.floor(price % 13) * 1800000,
-      status: "Live",
-    })),
-  );
+  const extraAdditions = {
+    "Art & Collectibles": [
+      ["Expressionist Oil on Canvas", 2400, "photo-1513364776144-60967b0f800f"],
+      ["Contemporary Impasto Study", 1180, "photo-1547826039-bfc35e0f1ea8"],
+      ["Gallery Acrylic Color Field", 1640, "photo-1561214115-f2f134cc4912"],
+      ["Minimalist Pastel Diptych", 890, "photo-1549490349-8643362247b5"],
+      ["Classical Framed Landscape", 2150, "photo-1582555172866-f73bb12a2ab3"],
+      ["Textured Abstract Wall Piece", 960, "photo-1515405295579-ba7b45403062"],
+      ["Wheel-Thrown Stoneware Vessel", 430, "photo-1565193566173-7a0ee3dbe261"],
+      ["Botanical Fine Art Print Set", 520, "photo-1579762715118-a6f1d4b934f1"],
+      ["Framed Gallery Wall Triptych", 1320, "photo-1513519245088-0e12902e5a38"],
+    ],
+    Jewelry: [
+      ["Gold Link Charm Bracelet", 890, "photo-1611591437281-460bfbe1220a"],
+      ["Emerald-Cut Diamond Ring", 5600, "photo-1603561591411-07134e71a2a9"],
+      ["Vintage Signet Gemstone Ring", 1120, "photo-1588444837495-c6cfeb53f32d"],
+      ["Layered Rose Gold Necklace", 740, "photo-1515562141207-7a88fb7ce338"],
+      ["Sapphire Halo Stud Earrings", 1680, "photo-1535632066927-ab7c9ab60908"],
+      ["Baroque Pearl Bridal Set", 980, "photo-1599643478518-a784e5dc4c8f"],
+    ],
+    "Sports & Outdoors": [
+      ["Competition Kettlebell Set", 340, "photo-1517836357463-d25dfeac3438"],
+      ["Tour Pro Forged Golf Iron Set", 1420, "photo-1535131749006-b7f58c99034b"],
+      ["Aero Carbon Cycling Helmet", 290, "photo-1517649763962-0c623066013b"],
+      ["Freeride All-Mountain Skis", 880, "photo-1551698618-1dfe5d97d256"],
+      ["Ultralight Backpacking Tent", 520, "photo-1504280390367-361c6d9f38f4"],
+      ["Signed Hardwood Game Ball", 760, "photo-1546519638-68e109498ffc"],
+    ],
+    "Books & Comics": [
+      ["Illustrated Atlas, 1954 Edition", 410, "photo-1512820790803-83ca734da794"],
+      ["Antique Hardcover Novel Set", 680, "photo-1495446815901-a7297e633e8d"],
+      ["Signed Modern Poetry Volume", 290, "photo-1544947950-fa07a98d237f"],
+      ["Golden Age Hero Issue #18", 1850, "photo-1612036782180-6f0b6cd846fe"],
+      ["Collector Graphic Novel Box", 360, "photo-1612036782180-6f0b6cd846fe"],
+      ["Vintage Art Monograph Folio", 495, "photo-1512820790803-83ca734da794"],
+    ],
+    "Musical Instruments": [
+      ["Studio Condenser Microphone", 620, "photo-1511671782779-c97d3d27a1d4"],
+      ["Brass Orchestral Trumpet", 1180, "photo-1507838153414-b4b713384a76"],
+      ["Hollow-Body Jazz Guitar", 1940, "photo-1558098329-a11cff621064"],
+      ["Parlor Spruce Acoustic Guitar", 1250, "photo-1510915361894-db8b60106cb1"],
+      ["Concert Grand Sheet Stand", 440, "photo-1520523839897-bd0b52f945a0"],
+      ["Vintage Brass Cymbal Pack", 780, "photo-1519892300165-cb5542fb47c7"],
+    ],
+    "Gaming & Toys": [
+      ["Mechanical Pro Gaming Setup", 580, "photo-1538481199705-c710c4e965fc"],
+      ["Die-Cast Collector Car Set", 310, "photo-1566576912321-d58ddd7a6088"],
+      ["Limited Minifigure Display Box", 460, "photo-1585366119957-e9730b6d0f60"],
+      ["Modular Brick Castle Kit", 640, "photo-1587654780291-39c9404d746b"],
+      ["Handheld Retro Cartridge Lot", 390, "photo-1550745165-9bc0b252726f"],
+      ["Special Edition Console Pack", 720, "photo-1606144042614-b2417e99c4e3"],
+    ],
+    "Coins & Stamps": [
+      ["Rare Circulated Currency Lot", 480, "photo-1526304640581-d334cdbbf45e"],
+      ["Uncirculated Silver Note Folio", 720, "photo-1580519542036-c47de6196ba5"],
+      ["Mint Silver Commemorative Crown", 340, "photo-1580519542036-c47de6196ba5"],
+      ["1922 Sovereign Bullion Piece", 1180, "photo-1610375461246-83df859d849d"],
+      ["Victorian Mint Stamp & Coin Set", 860, "photo-1518458028785-8fbcd101ebb9"],
+      ["Double Eagle Collector Proof", 2150, "photo-1621416894569-0f39ed31d247"],
+      ["Historic World Banknote Binder", 630, "photo-1526304640581-d334cdbbf45e"],
+    ],
+  };
+
+  const toAuctionEntries = (source) =>
+    Object.entries(source).flatMap(([category, entries]) =>
+      entries.map(([title, price, image]) => ({
+        id: 0,
+        title,
+        category,
+        price,
+        bidders: (Math.floor(price / 250) % 29) + 4,
+        image,
+        duration: (7 + Math.floor(price % 15)) * 86400000,
+        status: "Live",
+      })),
+    );
+
+  const additionsByCategory = [
+    ...toAuctionEntries(additions),
+    ...toAuctionEntries(extraAdditions),
+  ];
   return [...featured, ...additionsByCategory].map((auction, index) => ({
     ...auction,
     id: index < featured.length ? auction.id : index + 1,
